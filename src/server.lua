@@ -75,6 +75,9 @@ local function process(req,res)
                 delayString = " (+" .. math.floor(o.delay / 60) .. "m)"
             end
             stationData.departures[i].departure_time_formatted = os.date("%H:%M", timestamp)
+            if not o.via then
+                stationData.departures[i].via = ""
+            end
         end
         stationData.departures_element = generateDeparturesElement(stationData)
         res.write(fillTemplate(getTemplate("station"), stationData))
