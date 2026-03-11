@@ -1,0 +1,1 @@
+craftos --computer-id 2014 --start-dir src/
