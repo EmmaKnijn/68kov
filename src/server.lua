@@ -1,4 +1,5 @@
 local config = require("config")
+local mapping = require("mapping")
 
 local function getData(endpoint)
     local response = http.get(config.gotrainURL .. endpoint)
@@ -49,7 +50,9 @@ local function process(req,res)
     if not parts[1] then
         res.write(fillTemplate(getTemplate("index"), getData("/v2/departures/stats")))
     end
-    if parts[1] then
+    if parts[1] == "list" then
+        res.write(fillTemplate(getTemplate("list"), {}))
+    else
         local stationData = getData("/v2/departures/station/" .. parts[1])
         for i,o in pairs(stationData.departures) do
             local function isDST(timestamp)
@@ -79,6 +82,8 @@ local function process(req,res)
                 stationData.departures[i].via = ""
             end
         end
+
+        stationData.station_name = mapping.code_to_name[parts[1]] or parts[1]
         stationData.departures_element = generateDeparturesElement(stationData)
         res.write(fillTemplate(getTemplate("station"), stationData))
     end
